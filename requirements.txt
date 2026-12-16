@@ -1,1 +1,10 @@
-pandas, numpy, scikit-learn, xgboost, imbalanced-learn, shap, matplotlib, seaborn, and streamlit
+pandas
+numpy
+openpyxl
+scikit-learn
+xgboost
+imbalanced-learn
+shap
+matplotlib
+seaborn
+streamlit
