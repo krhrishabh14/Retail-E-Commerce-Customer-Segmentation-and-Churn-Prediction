@@ -107,4 +107,4 @@ Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction/
 
 ## 👤 Author
 **hrishabh14newstark**  
-*GitHub:* [@hrishabh14newstark](https://github.com/hrishabh14newstark)
+*GitHub:* [@krhrishabh14](https://github.com/krhrishabh14)
