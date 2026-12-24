@@ -1,99 +1,78 @@
 import pandas as pd
 import numpy as np
-from pathlib import Path
 
+# 1. Load the actual customer dataset from the "E Comm" sheet
+df = pd.read_excel("data/E Commerce Dataset.xlsx", sheet_name="E Comm")
 
-def load_data(filepath: str = "data/E Commerce Dataset.xlsx") -> pd.DataFrame:
-    """Load the Excel dataset (uses 'E Comm' sheet if present)."""
-    xl = pd.ExcelFile(filepath)
-    sheet = "E Comm" if "E Comm" in xl.sheet_names else xl.sheet_names[0]
-    return pd.read_excel(filepath, sheet_name=sheet)
+print("Initial shape:", df.shape)
+print("\nData Types & Non-Null Counts:")
+print(df.info())
 
+print("\nMissing Values Before Cleaning:")
+print(df.isnull().sum())
 
-def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Standardize labels, impute missing values, and cap outliers."""
-    df = df.copy()
+# 2. Remove duplicate rows
+duplicates = df.duplicated().sum()
+print(f"\nDuplicate rows found: {duplicates}")
+df = df.drop_duplicates().reset_index(drop=True)
 
-    # 1. Drop CustomerID (not a predictive feature)
-    if "CustomerID" in df.columns:
-        df.drop(columns=["CustomerID"], inplace=True)
+# 3. Fill missing numeric values with the median
+num_cols = df.select_dtypes(include=np.number).columns
+for col in num_cols:
+    if df[col].isnull().sum() > 0:
+        df[col] = df[col].fillna(df[col].median())
 
-    # 2. Standardize inconsistent categorical labels
-    if "PreferredLoginDevice" in df.columns:
-        df["PreferredLoginDevice"] = df["PreferredLoginDevice"].replace({
-            "Phone": "Mobile Phone"
-        })
+# 4. Standardize text/categorical columns
+cat_cols = df.select_dtypes(include=["object", "string"]).columns
+for col in cat_cols:
+    df[col] = df[col].astype(str).str.strip()
 
-    if "PreferredPaymentMode" in df.columns:
-        df["PreferredPaymentMode"] = df["PreferredPaymentMode"].replace({
-            "CC": "Credit Card",
-            "COD": "Cash on Delivery"
-        })
+if "PreferredLoginDevice" in df.columns:
+    df["PreferredLoginDevice"] = df["PreferredLoginDevice"].replace({
+        "Phone": "Mobile Phone"
+    })
 
-    if "PreferedOrderCat" in df.columns:
-        df["PreferedOrderCat"] = df["PreferedOrderCat"].replace({
-            "Mobile": "Mobile Phone"
-        })
+# Handles both 'PreferedOrderCat' (one r) and 'PreferredOrderCat' (two r's)
+order_col = "PreferedOrderCat" if "PreferedOrderCat" in df.columns else "PreferredOrderCat"
+if order_col in df.columns:
+    df[order_col] = df[order_col].replace({
+        "Mobile": "Mobile Phone"
+    })
 
-    # 3. Impute missing numerical values with the median
-    num_cols_with_nulls = [
-        "Tenure",
-        "WarehouseToHome",
-        "HourSpendOnApp",
-        "OrderAmountHikeFromlastYear",
-        "CouponUsed",
-        "OrderCount",
-        "DaySinceLastOrder",
-    ]
-    for col in num_cols_with_nulls:
-        if col in df.columns and df[col].isnull().sum() > 0:
-            df[col] = df[col].fillna(df[col].median())
+if "PreferredPaymentMode" in df.columns:
+    df["PreferredPaymentMode"] = df["PreferredPaymentMode"].replace({
+        "COD": "Cash on Delivery",
+        "CC": "Credit Card"
+    })
 
-    # 4. Cap extreme outliers using the IQR method (keeps all 5,630 rows)
-    outlier_cols = ["WarehouseToHome", "NumberOfAddress"]
-    for col in outlier_cols:
-        if col in df.columns:
-            q1 = df[col].quantile(0.25)
-            q3 = df[col].quantile(0.75)
-            iqr = q3 - q1
-            lower = q1 - 1.5 * iqr
-            upper = q3 + 1.5 * iqr
-            df[col] = df[col].clip(lower=lower, upper=upper)
+# 5. Final sanity check
+print("\n--- After Cleaning ---")
+print("Final shape:", df.shape)
+print("Remaining missing values:", df.isnull().sum().sum())
+print("Remaining duplicates:", df.duplicated().sum())
 
-    # 5. Drop any duplicate rows if present
-    df.drop_duplicates(inplace=True)
-    df.reset_index(drop=True, inplace=True)
+for col in ["PreferredLoginDevice", order_col, "PreferredPaymentMode"]:
+    if col in df.columns:
+        print(f"{col}: {df[col].unique().tolist()}")
 
-    return df
+# 6. Save the cleaned dataset
+output_path = "data/cleaned_ecommerce.csv"
+df.to_csv(output_path, index=False)
+print(f"\nSaved cleaned data to {output_path}")
+# 7. One-Hot Encode categorical columns for ML modeling
+df_encoded = df.copy()
 
+# Drop CustomerID before encoding (it's an identifier, not a predictive feature)
+if "CustomerID" in df_encoded.columns:
+    df_encoded = df_encoded.drop(columns=["CustomerID"])
 
-def encode_features(df: pd.DataFrame) -> pd.DataFrame:
-    """One-hot encode categorical columns for ML modeling."""
-    cat_cols = df.select_dtypes(include=["object", "category"]).columns.tolist()
-    df_encoded = pd.get_dummies(df, columns=cat_cols, drop_first=True, dtype=int)
-    return df_encoded
+# Encode all remaining text/categorical columns into binary 0/1 columns
+cat_cols_encode = df_encoded.select_dtypes(include=["object", "string"]).columns.tolist()
+df_encoded = pd.get_dummies(df_encoded, columns=cat_cols_encode, drop_first=True, dtype=int)
 
+# Save the encoded dataset
+encoded_path = "data/encoded_ecommerce.csv"
+df_encoded.to_csv(encoded_path, index=False)
 
-def run_pipeline(
-    input_path: str = "data/E Commerce Dataset.xlsx",
-    cleaned_out: str = "data/cleaned_ecommerce.csv",
-    encoded_out: str = "data/encoded_ecommerce.csv",
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Run the full cleaning pipeline and save both cleaned and encoded CSVs."""
-    raw_df = load_data(input_path)
-    cleaned_df = clean_data(raw_df)
-    encoded_df = encode_features(cleaned_df)
-
-    Path(cleaned_out).parent.mkdir(parents=True, exist_ok=True)
-    cleaned_df.to_csv(cleaned_out, index=False)
-    encoded_df.to_csv(encoded_out, index=False)
-
-    print(f"Raw shape:     {raw_df.shape}")
-    print(f"Cleaned shape: {cleaned_df.shape} -> saved to {cleaned_out}")
-    print(f"Encoded shape: {encoded_df.shape} -> saved to {encoded_out}")
-    print(f"Remaining nulls: {cleaned_df.isnull().sum().sum()}")
-    return cleaned_df, encoded_df
-
-
-if __name__ == "__main__":
-    run_pipeline()
+print(f"\nEncoded shape: {df_encoded.shape}")
+print(f"Saved encoded data to {encoded_path}")
