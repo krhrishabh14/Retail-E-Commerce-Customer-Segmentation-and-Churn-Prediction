@@ -1,121 +1,52 @@
-Open **`README.md`** in VS Code, replace everything inside with the content below, and save with **`Ctrl + S`**.
+# Data Analytics Internship — Axlero Solution
 
-```markdown
-# Retail E-Commerce Customer Segmentation & Churn Prediction
+**Organization:** Axlero Solution, Gurugram  
+**Role:** Data Analytics Intern  
+**Phase:** Week 1 Training Period
 
-An end-to-end data analytics and machine learning project that cleans raw e-commerce transaction data, performs exploratory data analysis (EDA), segments customers using K-Means clustering, and predicts customer churn with a Random Forest classifier.
+---
 
-## Project Structure
+## Overview
 
-```text
-Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction/
-├── data/
-│   ├── E Commerce Dataset.xlsx      # Raw Excel dataset ("E Comm" sheet)
-│   ├── cleaned_ecommerce.csv        # Cleaned dataset (5,630 rows, 20 cols)
-│   ├── encoded_ecommerce.csv        # One-hot encoded dataset (5,630 rows, 26 cols)
-│   └── segmented_ecommerce.csv      # Dataset with K-Means cluster labels
-├── models/
-│   └── churn_rf_model.pkl           # Trained Random Forest model artifact
-├── notebooks/
-│   ├── 01_EDA_and_Preprocessing.ipynb
-│   ├── 02_Customer_Segmentation.ipynb
-│   └── 03_Churn_Prediction.ipynb
-├── src/
-│   ├── preprocessing.py             # Automated cleaning & encoding pipeline
-│   └── model.py                     # Reproducible training & evaluation script
-├── requirements.txt
-└── README.md
+This repository documents the end-to-end data analytics projects completed during my Week 1 training period at **Axlero Solution**. Each project focuses on solving real-world business problems across different industry verticals through data cleaning, exploratory data analysis (EDA), statistical modeling, and actionable reporting.
 
-```
+## Projects Summary
 
-## Workflow
+### 1. Retail & E-Commerce: Customer Segmentation and Churn Prediction
+- **Objective:** Identify distinct customer groups based on purchasing behavior and build a predictive model to flag customers at high risk of churning.
+- **Key Tasks:**
+  - Performed data preprocessing, handling missing values, and feature engineering (e.g., RFM metrics: Recency, Frequency, Monetary value).
+  - Segmented customers using clustering techniques to tailor retention strategies.
+  - Trained and evaluated classification models to predict customer churn and identify key churn drivers.
+- **Tech Stack:** Python, Pandas, NumPy, Scikit-learn, Matplotlib/Seaborn
+- **Repository:** [Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction](https://github.com/hrishabh14newstark/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction)
 
-1. **Data Preprocessing (`src/preprocessing.py`)**
-* Loaded the `"E Comm"` sheet from `E Commerce Dataset.xlsx` (5,630 records, 20 features).
-* Removed duplicates and imputed missing numeric values using column medians.
-* Standardized inconsistent category labels (e.g., merging `"Phone"` into `"Mobile Phone"` and `"COD"`/`"CC"` into full payment mode names).
-* Generated both `cleaned_ecommerce.csv` (for EDA/clustering) and `encoded_ecommerce.csv` (26 one-hot encoded features for modeling).
+### 2. Finance & Banking: Credit Risk Scoring and Loan Default Analysis
+- **Objective:** Evaluate borrower creditworthiness and analyze historical loan data to minimize default risk.
+- **Key Tasks:**
+  - Conducted exploratory data analysis to uncover correlations between borrower demographics, credit history, and default rates.
+  - Engineered financial risk ratios and addressed class imbalance in loan default datasets.
+  - Built credit scoring and classification models to assess the probability of default.
+- **Tech Stack:** Python, Pandas, Scikit-learn, Statsmodels
+- **Repository:** [Finance-Banking-Credit-Risk-Scoring-and-Loan-Default-Analysis](https://github.com/hrishabh14newstark/Finance-Banking-Credit-Risk-Scoring-and-Loan-Default-Analysis)
 
+### 3. Logistics & Supply Chain: Delivery Route Delay and Forecasting
+- **Objective:** Analyze supply chain bottlenecks, identify root causes of transit delays, and forecast future delivery timelines.
+- **Key Tasks:**
+  - Cleaned and merged shipment, route, and warehouse dispatch logs.
+  - Analyzed delay patterns across routes, carriers, weather conditions, and peak periods.
+  - Developed forecasting and regression models to estimate delivery times and optimize route efficiency.
+- **Tech Stack:** Python, Pandas, Scikit-learn, Time-Series Forecasting
+- **Repository:** [Logistics-Supply-Chain-Delivery-Route-Delay-and-Forecasting](https://github.com/hrishabh14newstark/Logistics-Supply-Chain-Delivery-Route-Delay-and-Forecasting)
 
-2. **Exploratory Data Analysis (`notebooks/01_EDA_and_Preprocessing.ipynb`)**
-* Analyzed churn distribution, churn rates across login devices, order categories, payment modes, and complaint status.
-* Examined numeric correlations and tenure/satisfaction patterns against churn.
+## Key Takeaways & Skills Applied
 
+- **Data Wrangling & EDA:** Cleaning raw datasets, handling outliers, and extracting business insights.
+- **Predictive Modeling:** Applying clustering, classification, and forecasting algorithms to domain-specific problems.
+- **Business Storytelling:** Translating technical metrics into clear, actionable recommendations for stakeholders.
 
-3. **Customer Segmentation (`notebooks/02_Customer_Segmentation.ipynb`)**
-* Scaled behavioral features with `StandardScaler`.
-* Used the Elbow Method to select `k = 4` clusters for K-Means segmentation and visualized clusters in 2D using PCA.
+## Contact
 
-
-4. **Churn Prediction (`notebooks/03_Churn_Prediction.ipynb` & `src/model.py`)**
-* Performed an 80/20 stratified train/test split (`1,126` test records).
-* Trained a class-balanced `RandomForestClassifier` (`n_estimators=200`, `max_depth=12`, `class_weight="balanced"`).
-* Exported the trained model to `models/churn_rf_model.pkl` via `joblib`.
-
-
-
-## Model Performance
-
-| Metric | Class 0 (Retained) | Class 1 (Churned) | Overall |
-| --- | --- | --- | --- |
-| **Precision** | 0.99 | 0.87 | — |
-| **Recall** | 0.97 | 0.97 | — |
-| **F1-Score** | 0.98 | 0.92 | — |
-| **Support** | 936 | 190 | 1,126 |
-| **Accuracy** | — | — | **0.97** |
-| **ROC-AUC** | — | — | **0.9967** |
-
-**Confusion Matrix (`Random Forest`):**
-
-* True Negatives (Retained correctly predicted): `908`
-* False Positives (Flagged as churn, stayed): `28`
-* False Negatives (Missed churners): `5`
-* True Positives (Churners caught): `185` (185 / 190 actual churners)
-
-## Key Business Insights
-
-Top drivers of customer churn identified by feature importance:
-
-1. **Tenure:** Newer customers carry the highest churn risk—early onboarding and retention incentives matter most.
-2. **Cashback Amount:** Cashback engagement strongly separates retained customers from churning ones.
-3. **Complaints:** Customers who raised a recent complaint are significantly more likely to leave.
-4. **Warehouse-to-Home Distance & Days Since Last Order:** Longer delivery distances and growing inactivity signal disengagement.
-
-## How to Run Locally
-
-```bash
-# 1. Clone the repository
-git clone [https://github.com/krhrishabh14/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction.git](https://github.com/krhrishabh14/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction.git)
-cd Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction
-
-# 2. Create & activate a virtual environment
-python -m venv .venv
-.venv\Scripts\activate   # On Windows
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Run the preprocessing and training pipelines
-python src/preprocessing.py
-python src/model.py
-
-```
-
-## Tech Stack
-
-* **Language:** Python 3.14
-* **Data & Modeling:** `pandas`, `numpy`, `scikit-learn`, `joblib`
-* **Visualization:** `matplotlib`, `seaborn`
-* **Environment:** Jupyter Notebooks, VS Code, Git/GitHub
-
-```
-
-### Push the Updated README
-Run this in your terminal to update GitHub:
-
-```bash
-git add README.md
-git commit -m "Update README with project workflow, metrics, and business insights"
-git push
-
-```
+- **LinkedIn:** [linkedin.com/in/hrishabh-kumar-01b941282](https://www.linkedin.com/in/hrishabh-kumar-01b941282)
+- **GitHub:** [@krhrishabh14](https://github.com/krhrishabh14/)
+- **Email:** krhrishabh14@gmail.com
