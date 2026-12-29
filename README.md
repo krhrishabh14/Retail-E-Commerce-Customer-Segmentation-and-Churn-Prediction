@@ -2,7 +2,7 @@
 
 **Organization:** Axlero Solution, Gurugram  
 **Role:** Data Analytics Intern  
-**Phase:** Week 1 Training Period
+
 
 ---
 
