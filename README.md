@@ -60,9 +60,3 @@ pip install -r requirements.txt
 ## Author
 
 * **Hrishabh Kumar** ([@krhrishabh14](https://github.com/krhrishabh14))
-
-```
-
-If you want me to tailor the metrics, dataset source, or exact script/notebook names, paste the contents of `requirements.txt` or your notebook titles and I can update it.
-
-```
