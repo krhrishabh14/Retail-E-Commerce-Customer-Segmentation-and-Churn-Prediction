@@ -4,26 +4,32 @@ Identify distinct customer groups from purchasing behavior and predict customers
 
 ## Overview
 
-This repository contains an end-to-end workflow covering exploratory data analysis (EDA), customer segmentation, and churn prediction—including a Random Forest pipeline—structured for reproducibility across notebooks, source modules, and saved artifacts.
+This repository provides an end-to-end machine learning pipeline covering exploratory data analysis (EDA), data preprocessing, customer segmentation, and churn prediction using a serialized Random Forest model (`churn_rf_model.pkl`).
 
 ## Repository Structure
 
 ```text
 .
-├── .vscode/          # Editor / workspace configuration
-├── data/             # Raw and/or processed datasets
-├── models/           # Saved / serialized ML models and artifacts
-├── notebooks/        # EDA, segmentation, and churn prediction notebooks
-├── src/              # Reusable Python scripts and pipeline modules
-├── requirements.txt  # Python dependencies
-└── README.md         # Project documentation
+├── .vscode/
+│   └── settings.json
+├── data/
+│   ├── E Commerce Dataset.xlsx          # Raw dataset
+│   ├── cleaned_ecommerce.csv            # Cleaned dataset after preprocessing
+│   ├── encoded_ecommerce.csv            # Feature-encoded dataset for modeling
+│   └── segmented_ecommerce.csv          # Dataset with customer segment labels
+├── models/
+│   └── churn_rf_model.pkl               # Trained Random Forest churn prediction model
+├── notebooks/
+│   ├── 01_EDA_and_Preprocessing.ipynb   # Data exploration, cleaning, and encoding
+│   ├── 02_Customer_Segmentation.ipynb   # Customer clustering and segment profiling
+│   └── 03_Churn_Prediction.ipynb        # Model training, evaluation, and saving
+├── src/
+│   ├── model.py                         # Model training and inference script
+│   └── preprocessing.py                 # Reusable data preprocessing utilities
+├── README.md                            # Project documentation
+└── requirements.txt                     # Python dependencies
 
 ```
-
-## Tech Stack
-
-* **Jupyter Notebook** (99.5%)
-* **Python** (0.5%)
 
 ## Getting Started
 
@@ -53,9 +59,10 @@ pip install -r requirements.txt
 
 ## Workflow
 
-1. **Exploratory Data Analysis (`notebooks/`)**: Inspect transaction distributions, missing values, customer tenure, and purchasing patterns.
-2. **Customer Segmentation (`notebooks/`, `src/`)**: Group customers into actionable behavioral segments (e.g., RFM-style or clustering workflows).
-3. **Churn Prediction (`notebooks/`, `src/`, `models/`)**: Train, evaluate, and persist classification models (such as Random Forest) to flag high-risk accounts.
+1. **Exploratory Data Analysis & Preprocessing (`01_EDA_and_Preprocessing.ipynb`)**: Load `E Commerce Dataset.xlsx`, handle missing values and outliers, clean the data (`cleaned_ecommerce.csv`), and encode categorical features (`encoded_ecommerce.csv`).
+2. **Customer Segmentation (`02_Customer_Segmentation.ipynb`)**: Group customers into actionable segments based on purchasing behavior and export the labeled dataset (`segmented_ecommerce.csv`).
+3. **Churn Prediction (`03_Churn_Prediction.ipynb`)**: Train and evaluate a Random Forest classifier using the prepared data and save the trained model to `models/churn_rf_model.pkl`.
+4. **Reusable Modules (`src/`)**: Use `preprocessing.py` and `model.py` for modular data transformation and prediction workflows.
 
 ## Author
 
