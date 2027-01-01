@@ -35,7 +35,7 @@ This repository provides an end-to-end machine learning pipeline covering explor
 
 1. **Clone the repository**
 ```bash
-git clone [https://github.com/krhrishabh14/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction.git](https://github.com/krhrishabh14/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction.git)
+git clone https://github.com/krhrishabh14/Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction.git
 cd Retail-E-Commerce-Customer-Segmentation-and-Churn-Prediction
 
 ```
